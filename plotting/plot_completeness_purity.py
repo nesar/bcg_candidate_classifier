@@ -15,6 +15,13 @@ Definitions:
 
 For single-prediction models: purity = completeness
 For multi-detection models (UQ): purity accounts for multiple detections per image
+
+NOTE (superseded): enhanced_full_run.py now uses plotting/plot_completeness_purity_threshold.py.
+For UQ runs, the purity computed here mixes two definitions. Its numerator counts images
+whose top-ranked candidate matches a target with no threshold (including images with no
+detection), while its denominator counts every detection above threshold in every image
+(including bright companions). The "Overall" lines are means of bin values rather than
+cluster-weighted. Kept for reference only.
 """
 
 import os

@@ -868,13 +868,20 @@ except Exception as e:
         else:
             print(f"Rank histograms saved to: {output_dir}/rank_histograms.png")
 
-        # Generate completeness and purity plots
-        completeness_command = f"python -c \"from plotting.plot_completeness_purity import plot_completeness_purity; plot_completeness_purity('{evaluation_csv}', '{output_dir}', '{TRUTH_TABLE}')\""
+        # Generate completeness and purity plots.
+        # Identified CCG = top-ranked candidate if its probability >= detection threshold;
+        # completeness = matched / all images, purity = matched / identified images.
+        # (Replaces plotting/plot_completeness_purity.py, whose purity mixed definitions.)
+        cp_threshold = detection_threshold if use_uq else 0.5
+        completeness_command = (
+            f"python plotting/plot_completeness_purity_threshold.py \"{evaluation_csv}\" "
+            f"\"{TRUTH_TABLE}\" \"{dirs['plots']}\" --detection_threshold {cp_threshold}"
+        )
 
         if not run_command(completeness_command, "Generating completeness and purity plots"):
             print("Completeness/purity plotting failed, but continuing...")
         else:
-            print(f"Completeness and purity plots saved to: {output_dir}/completeness_purity_plots.png")
+            print(f"Completeness and purity plots saved to: {dirs['plots']}/completeness_purity_threshold.png")
         # Move generated plots from root to plots/ directory
         plots_to_move = [
             'diagnostic_plots.png', 'diagnostic_plots.pdf',
@@ -1030,7 +1037,8 @@ except Exception as e:
     print(f"  Diagnostic plots: {dirs['plots']}/diagnostic_plots.png")
     print(f"  Sectors plot: {dirs['plots']}/sectors.png")
     print(f"  Rank histograms: {dirs['plots']}/rank_histograms.png")
-    print(f"  Completeness/Purity: {dirs['plots']}/completeness_purity.png")
+    print(f"  Completeness/Purity: {dirs['plots']}/completeness_purity_threshold.png")
+    print(f"    (tables: completeness_purity_threshold_bins.csv, completeness_purity_threshold_sweep.csv)")
     
     if use_uq:
         print(f"  Probability analysis: {dirs['evaluation']}/probability_analysis.csv")
